@@ -1,4 +1,15 @@
 # **Changelog**
+### Version [4.6.7] - 2026-11-01
+#### Updated
+* Updated the supported interface version to 120105.
+
+### Version [4.6.6] - 2026-09-20
+#### Fixes
+* ProfileLoader and the profile options: Fixed the "attempt to call a nil value" error on login on clients that removed the global GetSpecialization and GetSpecializationInfoForClassID. Both are now read from the C_SpecializationInfo namespace, with a fallback to the globals for older clients.
+* ProfileLoader and the profile options: Characters without a specialization, for example below level 10, no longer error and fall back to a shared profile set instead.
+#### Updated
+* Added 16001 as supported Interface version.
+
 ### Version [4.6.5] - 2026-09-20
 #### Fixes
 * Modules Font_Name, Font_Status, AuraIndicators and RoleIcon: Fixed the Lua errors that fired on arena, LFR and premade raid frames when the frame width, the frame height or the assigned group role came back as a secret value. These values are now checked with issecretvalue and fall back to the default behavior instead of erroring. Fix by @hasuwini77.

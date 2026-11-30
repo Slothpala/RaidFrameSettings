@@ -53,7 +53,13 @@ function module:OnEnable()
     if is_player then
       local guid = UnitGUID(cuf_frame.unit)
       local unit_cache = UnitCache.Get(guid)
-      name_text:SetText(unit_cache.nickname) -- nickname defaults to name if not set.
+      -- nickname defaults to name if not set. A custom nickname is always shown as it is.
+      local has_nickname = unit_cache.nickname ~= unit_cache.name
+      if db_obj.hide_surname and not has_nickname and unit_cache.first_name then
+        name_text:SetText(unit_cache.first_name)
+      else
+        name_text:SetText(unit_cache.nickname)
+      end
       if db_obj.color_mode == 1 then -- class
         local color = addon:GetColor(unit_cache.class)
         name_text:SetTextColor(color.normal_color[1], color.normal_color[2], color.normal_color[3])

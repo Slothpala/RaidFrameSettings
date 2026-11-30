@@ -99,6 +99,7 @@ L["text_horizontal_justification_option_top"] = "Top"
 L["text_horizontal_justification_option_middle"] = "Middle"
 L["text_horizontal_justification_option_bottom"] = "Bottom"
 L["max_length"] = "Length"
+L["hide_surname"] = "Hide Surname"
 
 -- Modules.
 L["clean_borders"] = "Clean Highlight"

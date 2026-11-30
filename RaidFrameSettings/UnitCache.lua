@@ -26,6 +26,7 @@ local unit_cache = {}
 
 local fallback_cache_entry = {
   name = "Missing data",
+  first_name = "Missing data",
   nickname = "Missing data",
   name_and_realm_name = "Missing data",
   realm = "Missing data",
@@ -33,6 +34,24 @@ local fallback_cache_entry = {
 }
 
 local nicknames = {}
+
+-- WoW Forever: characters can have a surname. The name then is "Firstname<separator>Surname".
+local surname_separator = Constants and Constants.CharacterNameSeparatorConsts
+  and Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR
+
+--- Returns the name without the surname.
+---@param name string The (full) name of the unit.
+---@return string first_name
+local function get_first_name(name)
+  if type(name) ~= "string" or type(surname_separator) ~= "string" or surname_separator == "" then
+    return name
+  end
+  local separator_start = string.find(name, surname_separator, 1, true)
+  if separator_start and separator_start > 1 then
+    return string.sub(name, 1, separator_start - 1)
+  end
+  return name
+end
 
 function addon:UpdateNicknames()
   nicknames = CopyTable(self.db.profile.Nicknames)
@@ -95,6 +114,7 @@ local function new_unit_cache(guid)
   local name_and_realm_name = name .. "-" .. realm_name
   local cached_unit = {
     name = name,
+    first_name = get_first_name(name),
     nickname = nicknames[name_and_realm_name] or nicknames[name] or name,
     name_and_realm_name = name_and_realm_name,
     realm = realm_name,
@@ -142,6 +162,7 @@ update_frame:SetScript("OnEvent", function(self, event, ...)
       end
       local new_name_and_realm_name = new_name .. "-" .. new_realm_name
       unit_cache[guid].name = new_name or ""
+      unit_cache[guid].first_name = get_first_name(new_name) or ""
       unit_cache[guid].nickname = nicknames[new_name_and_realm_name] or nicknames[new_name] or new_name or ""
       unit_cache[guid].realm_name = new_realm_name or ""
       unit_cache[guid].realm = new_realm_name or ""

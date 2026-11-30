@@ -146,6 +146,7 @@ local defaults = {
         horizontal_justification = "LEFT", -- LEFT, CENTER, RIGHT
         vertical_justification = "MIDDLE",-- TOP, MIDDLE, BOTTOM
         max_length = 0.8,
+        hide_surname = false, -- WoW Forever only.
       },
       status = {
         color_mode = 3,

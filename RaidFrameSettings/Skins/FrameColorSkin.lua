@@ -79,7 +79,7 @@ function skin:OnDisable()
     local white = { 1, 1, 1, 1 }
     self:Apply(white, white, white, white, white, 0)
     for widget in pairs(skinnedWidgets) do
-      self:SkinWidget(widget, white, 0)
+      self:SkinWidget(widget, white, white, 0)
     end
     wipe(skinnedWidgets)
   end
@@ -87,10 +87,11 @@ end
 
 function skin:ApplyColors()
   local controlsColor = self:GetColor("controls")
+  local bordersColor = self:GetColor("borders")
   self:Apply(
     self:GetColor("main"),
     self:GetColor("background"),
-    self:GetColor("borders"),
+    bordersColor,
     controlsColor,
     self:GetColor("tabs"),
     1
@@ -106,7 +107,7 @@ function skin:ApplyColors()
   -- (tab change, scrolling, resizing), so color every visible widget after each update.
   local function skinVisibleWidgets()
     scrollBox:ForEachFrame(function(widget)
-      self:SkinWidget(widget, controlsColor, 1)
+      self:SkinWidget(widget, controlsColor, bordersColor, 1)
       skinnedWidgets[widget] = true
     end)
   end
@@ -114,7 +115,25 @@ function skin:ApplyColors()
   skinVisibleWidgets()
 end
 
-function skin:SkinWidget(widget, color, desaturation)
+function skin:SkinWidget(widget, color, bordersColor, desaturation)
+  -- Title divider line (RaidFrameSettings_HeaderTemplate).
+  if widget.divider then
+    widget.divider:SetDesaturation(desaturation)
+    widget.divider:SetVertexColor(unpack(bordersColor))
+  end
+
+  -- Checkboxes (RaidFrameSettings_ToggleTemplate). Only the box, the checkmark keeps its look.
+  local toggle = widget.toggle
+  if toggle and toggle.GetNormalTexture then
+    for _, texture in pairs({
+      toggle:GetNormalTexture(),
+      toggle:GetPushedTexture(),
+    }) do
+      texture:SetDesaturation(desaturation)
+      texture:SetVertexColor(unpack(color))
+    end
+  end
+
   for _, key in ipairs(DROPDOWN_KEYS) do
     local dropdown = widget[key]
     if dropdown and dropdown.Background then

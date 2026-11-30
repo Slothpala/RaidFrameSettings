@@ -17,6 +17,8 @@ SharedMedia\RegisterMedia.lua
 Init.lua
 Framework\framework.xml
 InitAddon.lua
+Init_retail.lua
+Init_camelot.lua
 
 UnitCache.lua
 CallbackRegistry.lua

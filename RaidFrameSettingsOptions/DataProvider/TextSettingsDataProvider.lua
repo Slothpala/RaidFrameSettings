@@ -16,6 +16,8 @@ local color_mode_options = {
   [7] = L["power_type_gradient"],
 }
 
+local is_camelot = main_addon.GetGameVersion and main_addon.GetGameVersion() == "camelot"
+
 local function generate_options_tbl()
   local options = {
     -- Name text.
@@ -96,6 +98,20 @@ local function generate_options_tbl()
           steps = 15,
           decimals = 1,
         },
+      },
+      hide_surname = {
+        order = 8,
+        type = "toggle",
+        settings_text = L["hide_surname"],
+        db_obj = data_base.profile.fonts.name,
+        db_key = "hide_surname",
+        associated_modules = {
+          "Font_Name",
+        },
+        -- Surnames only exist on WoW Forever.
+        hide = function()
+          return not is_camelot
+        end,
       },
     },
     -- Status text.

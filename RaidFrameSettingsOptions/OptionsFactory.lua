@@ -7,13 +7,82 @@ local options_frame = private.GetOptionsFrame()
 local scroll_view = options_frame.scroll_view
 local current_data_provider = "general_settings"
 
+--------------
+--- Search ---
+--------------
+
+-- Tabs that show the search box.
+local searchable_data_providers = {
+  general_settings = true,
+  text_settings = true,
+}
+
+local search_box = options_frame.search_box
+local search_query = ""
+
+local function matches_search(data)
+  return type(data.settings_text) == "string"
+    and string.find(data.settings_text:lower(), search_query, 1, true) ~= nil
+end
+
+-- The data providers are flat lists: a "title" entry followed by the options of its category.
+-- An option is kept if its text matches, a whole category is kept if its title matches.
+-- Titles are kept for every category that has at least one match.
+local function filter_data_provider(data_provider)
+  if search_query == "" then
+    return data_provider
+  end
+
+  local filtered = CreateTreeDataProvider()
+  local title, title_inserted, title_matches = nil, false, false
+
+  for _, node in ipairs(data_provider:GetRootNode():GetNodes()) do
+    local data = node:GetData()
+    if data.type == "title" then
+      title, title_inserted, title_matches = data, false, matches_search(data)
+      if title_matches then
+        filtered:Insert(data)
+        title_inserted = true
+      end
+    elseif title_matches or matches_search(data) then
+      if title and not title_inserted then
+        filtered:Insert(title)
+        title_inserted = true
+      end
+      filtered:Insert(data)
+    end
+  end
+
+  return filtered
+end
+
+local function get_data_provider(data_provider_name)
+  return filter_data_provider(private.DataHandler.GetDataProvider(data_provider_name))
+end
+
 -- Only toggles and dropdowns etc. should update the scroll_view.
 -- So menu items that could have an impact on the visibility state of others.
 local function update_scroll_view_content()
   -- We have to set a new provider to retain scroll position.
-  local data_provider = private.DataHandler.GetDataProvider(current_data_provider)
+  local data_provider = get_data_provider(current_data_provider)
   scroll_view:SetDataProvider(data_provider, ScrollBoxConstants.RetainScrollPosition)
 end
+
+-- Set while the search box is cleared from code (tab change), so it does not rebuild the view.
+local is_resetting_search = false
+
+search_box:HookScript("OnTextChanged", function(self)
+  if is_resetting_search then
+    return
+  end
+  local query = self:GetText():lower()
+  if query == search_query then
+    return
+  end
+  search_query = query
+  scroll_view:Flush() -- Jump back to the start for the new results.
+  scroll_view:SetDataProvider(get_data_provider(current_data_provider))
+end)
 
 local function reload_associated_modules(associated_modules)
   if type(associated_modules) == "table" then
@@ -639,6 +708,14 @@ end
 scroll_view:SetElementFactory(custom_element_factory)
 
 function private.SetDataProvider(data_provider_name)
+  -- Every tab starts with an empty search.
+  search_query = ""
+  is_resetting_search = true
+  search_box:SetText("")
+  search_box:ClearFocus()
+  is_resetting_search = false
+  search_box:SetShown(searchable_data_providers[data_provider_name] == true)
+
   local data_provider = private.DataHandler.GetDataProvider(data_provider_name)
   current_data_provider = data_provider_name
   scroll_view:Flush() -- This will make it jump back to the start of the scroll view.

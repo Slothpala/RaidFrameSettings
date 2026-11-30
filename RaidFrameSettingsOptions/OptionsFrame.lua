@@ -32,6 +32,12 @@ frame.scroll_view = CreateScrollBoxListTreeListView()
 frame.scroll_view:SetPadding(10, 10, 10, 10, 4)
 ScrollUtil.InitScrollBoxListWithScrollBar(frame.inset_frame.scroll_box, frame.inset_frame.scroll_bar, frame.scroll_view)
 
+-- Search Box (only shown on searchable tabs, see OptionsFactory.lua).
+frame.search_box = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
+frame.search_box:SetSize(250, 20)
+frame.search_box:SetAutoFocus(false)
+frame.search_box:SetPoint("BOTTOM", frame.inset_frame, "TOP", 0, 5)
+
 frame.Bg:SetColorTexture(0.1,0.1,0.1,0.95)
 table.insert(UISpecialFrames, frame:GetName())
 frame:SetSize(925,525)

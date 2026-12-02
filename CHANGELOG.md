@@ -1,4 +1,9 @@
 # **Changelog**
+### Version [4.7.1] - 2026-12-02
+#### Updated
+* Updated the supported interface version to 120107.
+* RaidFrameSettings.toc -> added the missing interface version 120105.
+
 ### Version [4.7.0] - 2026-11-30
 #### Added
 * FrameColor skin: The RaidFrameSettings options window can now be colored with FrameColor. The skin shows up in the FrameColor options (/fc) under "Addon Skins" and offers the colors Main (window border), Background, Borders (inner border and the divider lines below the category titles), Controls (scroll bar, dropdowns, sliders, checkboxes, input boxes and the search box) and Tabs. It follows the leading colors of the FrameColor Color Manager.
